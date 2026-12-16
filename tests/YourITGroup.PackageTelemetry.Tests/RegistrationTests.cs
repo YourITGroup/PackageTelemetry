@@ -9,6 +9,7 @@ using Umbraco.Cms.Core.Notifications;
 using Umbraco.Cms.Core.Services;
 using Umbraco.Cms.Core.Telemetry;
 using Umbraco.Cms.Infrastructure.BackgroundJobs;
+using YourITGroup.PackageTelemetry.Dashboard;
 using YourITGroup.PackageTelemetry.Sending;
 using YourITGroup.PackageTelemetry.Tests.Support;
 
@@ -83,6 +84,7 @@ public class RegistrationTests
         provider.GetServices<IRecurringBackgroundJob>().Should().ContainSingle().Which.Should().BeOfType<PackageTelemetryJob>();
         provider.GetServices<INotificationHandler<UmbracoApplicationStartedNotification>>().Should().ContainSingle();
         provider.GetRequiredService<IOptionsMonitor<PackageTelemetryOptions>>().CurrentValue.Endpoint.Should().Be("https://example.test/r");
+        provider.GetRequiredService<IPackageTelemetryStatusService>().Should().BeOfType<PackageTelemetryStatusService>();
         provider.GetRequiredService<TimeProvider>().Should().BeSameAs(TimeProvider.System);
     }
 }

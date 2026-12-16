@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Umbraco.Cms.Core.Notifications;
 using Umbraco.Extensions;
 using YourITGroup.PackageTelemetry;
+using YourITGroup.PackageTelemetry.Dashboard;
 using YourITGroup.PackageTelemetry.Reporting;
 using YourITGroup.PackageTelemetry.Sending;
 
@@ -33,6 +34,7 @@ public static class PackageTelemetryBuilderExtensions
         services.AddSingleton<TelemetryConsent>();
         services.AddSingleton<LastSendStore>();
         services.AddSingleton<TelemetryClient>();
+        services.AddSingleton<IPackageTelemetryStatusService, PackageTelemetryStatusService>();
         services.AddHttpClient(TelemetryClient.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(10));
         services.AddRecurringBackgroundJob<PackageTelemetryJob>();
         builder.AddNotificationHandler<UmbracoApplicationStartedNotification, PackageTelemetryStartupLog>();
