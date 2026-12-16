@@ -1,8 +1,10 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/YourITGroup.PackageTelemetry.Contract/YourITGroup.PackageTelemetry.Contract.csproj" />
+    <Project Path="src/YourITGroup.PackageTelemetry/YourITGroup.PackageTelemetry.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/YourITGroup.PackageTelemetry.Contract.Tests/YourITGroup.PackageTelemetry.Contract.Tests.csproj" />
+    <Project Path="tests/YourITGroup.PackageTelemetry.Tests/YourITGroup.PackageTelemetry.Tests.csproj" />
   </Folder>
 </Solution>
