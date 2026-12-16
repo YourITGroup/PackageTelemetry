@@ -35,4 +35,10 @@
     <Compile Remove="Client/**" />
   </ItemGroup>
 
+  <!-- The dashboard is built by npm (Client/), not by dotnet. Refuse to pack a package without it. -->
+  <Target Name="EnsureDashboardBundle" BeforeTargets="Build;Pack" Condition="'$(_IsPacking)' == 'true'">
+    <Error Condition="!Exists('$(MSBuildProjectDirectory)/wwwroot/App_Plugins/PackageTelemetry/package-telemetry.js')"
+           Text="The dashboard bundle wwwroot/App_Plugins/PackageTelemetry/package-telemetry.js is missing. Run 'npm ci' and 'npm run build' in src/YourITGroup.PackageTelemetry/Client first." />
+  </Target>
+
 </Project>
