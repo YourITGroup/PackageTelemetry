@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <PackageId>YourITGroup.PackageTelemetry.Contract</PackageId>
+    <Title>Package telemetry contract</Title>
+    <Description>The message format shared by YourITGroup.PackageTelemetry (the sender in each Umbraco site) and its receiver: the report, its JSON form and its limits.</Description>
+    <PackageTags>umbraco telemetry</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.Text.Json" Version="8.0.5" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+    <InternalsVisibleTo Include="YourITGroup.PackageTelemetry.Contract.Tests" />
+  </ItemGroup>
+
+</Project>
