@@ -8,6 +8,7 @@
     <Title>Package telemetry for Umbraco packages</Title>
     <Description>Anonymous daily usage counts for YourITGroup's Umbraco packages. It follows the site's own Umbraco telemetry level, can be switched off in appsettings, and shows the exact report on a Settings dashboard.</Description>
     <PackageTags>umbraco umbraco-marketplace telemetry</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
 
   <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
@@ -22,6 +23,10 @@
 
   <ItemGroup>
     <ProjectReference Include="..\YourITGroup.PackageTelemetry.Contract\YourITGroup.PackageTelemetry.Contract.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
   </ItemGroup>
 
   <ItemGroup>

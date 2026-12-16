@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: src/YourITGroup.PackageTelemetry/Client/package-lock.json
+      - name: Install the dashboard's packages
+        run: npm ci
+        working-directory: src/YourITGroup.PackageTelemetry/Client
+      - name: Test the dashboard
+        run: npm test
+        working-directory: src/YourITGroup.PackageTelemetry/Client
+      - name: Build the dashboard
+        run: npm run build
+        working-directory: src/YourITGroup.PackageTelemetry/Client
+      - name: Test
+        run: dotnet test -c Release
+      - name: Pack
+        run: dotnet pack -c Release -o artifacts
