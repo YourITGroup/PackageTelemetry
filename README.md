@@ -194,6 +194,10 @@ To watch reports arrive at a receiver on your own machine:
 The 23-hour rule still applies. To send again sooner, delete the `PackageTelemetry.LastSend` row
 from the `umbracoKeyValue` table.
 
+If nothing arrives, check that Umbraco knows the site's address, for example through
+`Umbraco:CMS:WebRouting:UmbracoApplicationUrl`. Until it does, the server never registers its role,
+and Umbraco runs none of its once-per-site jobs: neither this one nor its own telemetry.
+
 ## Preview note
 
 In the `1.0.0-preview` releases the default endpoint is a placeholder that never resolves, so nothing
