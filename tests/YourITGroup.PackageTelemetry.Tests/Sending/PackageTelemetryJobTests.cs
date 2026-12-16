@@ -63,6 +63,20 @@ public class PackageTelemetryJobTests
     }
 
     [Fact]
+    public void Members_newer_Umbracos_add_are_virtual_so_their_defaults_do_not_win()
+    {
+        // Built against 17.0.0, these members are not part of the interface at compile time. On 17.5+
+        // and 18.x the interface adds them with defaults, and the runtime uses our members instead of
+        // those defaults only if they are virtual.
+        var job = typeof(PackageTelemetryJob);
+
+        job.GetProperty(nameof(PackageTelemetryJob.IgnoredDelay))!.GetMethod!.IsVirtual.Should().BeTrue();
+        job.GetMethod(nameof(PackageTelemetryJob.RunJobAsync), [typeof(CancellationToken)])!.IsVirtual.Should().BeTrue();
+        job.GetEvent(nameof(PackageTelemetryJob.IgnoredDelayChanged))!.AddMethod!.IsVirtual.Should().BeTrue();
+        job.GetEvent(nameof(PackageTelemetryJob.IgnoredDelayChanged))!.RemoveMethod!.IsVirtual.Should().BeTrue();
+    }
+
+    [Fact]
     public void First_run_is_5_to_60_minutes_after_startup()
     {
         var delays = Enumerable.Range(0, 200).Select(_ => Job().Delay).ToList();

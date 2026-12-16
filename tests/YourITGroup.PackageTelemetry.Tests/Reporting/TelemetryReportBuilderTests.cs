@@ -149,6 +149,25 @@ public class TelemetryReportBuilderTests
     }
 
     [Fact]
+    public async Task A_feature_list_that_throws_while_read_costs_only_its_own_package()
+    {
+        var report = await Builder(new ListThrowsProvider(), new FakeProvider("B", "2.0.0", Basic("b", true)))
+            .BuildAsync(TelemetryLevel.Detailed, CancellationToken.None);
+
+        report!.Packages.Select(p => p.Id).Should().Equal("B");
+        _logger.At(LogLevel.Warning).Should().ContainSingle(m => m.Contains("Lazy"));
+    }
+
+    [Fact]
+    public async Task A_version_that_throws_when_read_again_costs_only_its_own_package()
+    {
+        var report = await Builder(new FlakyVersionProvider(), new FakeProvider("B", "2.0.0", Basic("b", true)))
+            .BuildAsync(TelemetryLevel.Detailed, CancellationToken.None);
+
+        report!.Packages.Select(p => p.Id).Should().Equal("B");
+    }
+
+    [Fact]
     public async Task Features_after_the_50th_are_dropped()
     {
         var features = Enumerable.Range(1, 55).Select(i => Basic($"f{i}", i)).ToArray();
@@ -229,6 +248,36 @@ public class TelemetryReportBuilderTests
         var report = await Builder(new FakeProvider("A", "1.0.0")).BuildAsync(TelemetryLevel.Basic, CancellationToken.None);
 
         report!.UmbracoVersion.Should().Be("19.0.0-rc1");
+    }
+
+    private sealed class ListThrowsProvider() : FakeProvider("Lazy", "1.0.0")
+    {
+        public override Task<IReadOnlyList<TelemetryFeature>> GetFeaturesAsync(CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<TelemetryFeature>>(new ThrowingList());
+    }
+
+    private sealed class ThrowingList : IReadOnlyList<TelemetryFeature>
+    {
+        public int Count => 1;
+
+        public TelemetryFeature this[int index] => throw new InvalidOperationException("lazy read failed");
+
+        public IEnumerator<TelemetryFeature> GetEnumerator() => throw new InvalidOperationException("lazy read failed");
+
+        System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
+    }
+
+    /// <summary>Its version reads once, then throws: a getter with state.</summary>
+    private sealed class FlakyVersionProvider : IPackageTelemetryProvider
+    {
+        private int _reads;
+
+        public string PackageId => "Flaky";
+
+        public string PackageVersion => _reads++ == 0 ? "1.0.0" : throw new InvalidOperationException("second read");
+
+        public Task<IReadOnlyList<TelemetryFeature>> GetFeaturesAsync(CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<TelemetryFeature>>([]);
     }
 
     private sealed class CancellingProvider(CancellationTokenSource cts) : FakeProvider("A", "1.0.0")

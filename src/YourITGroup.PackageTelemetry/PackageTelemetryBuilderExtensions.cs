@@ -20,7 +20,11 @@ public static class PackageTelemetryBuilderExtensions
         where TProvider : class, IPackageTelemetryProvider
     {
         var services = builder.Services;
-        services.TryAddEnumerable(ServiceDescriptor.Singleton<IPackageTelemetryProvider, TProvider>());
+        if (!services.Any(d => d.ServiceType == typeof(ProviderRegistration<TProvider>)))
+        {
+            services.AddSingleton<ProviderRegistration<TProvider>>();
+            services.AddSingleton<IPackageTelemetryProvider>(CreateProvider<TProvider>);
+        }
 
         if (services.Any(d => d.ServiceType == typeof(SharedServicesMarker)))
         {
@@ -41,6 +45,26 @@ public static class PackageTelemetryBuilderExtensions
 
         return builder;
     }
+
+    /// <summary>
+    /// Umbraco builds every recurring job while the site starts, and with it every provider. A provider
+    /// whose constructor throws must cost only its own package, not the site's background jobs.
+    /// </summary>
+    private static IPackageTelemetryProvider CreateProvider<TProvider>(IServiceProvider services)
+        where TProvider : class, IPackageTelemetryProvider
+    {
+        try
+        {
+            return ActivatorUtilities.CreateInstance<TProvider>(services);
+        }
+        catch (Exception ex)
+        {
+            return new UnavailableProvider(typeof(TProvider), ex);
+        }
+    }
+
+    /// <summary>Present once <typeparamref name="TProvider"/> is registered, so a second call adds nothing.</summary>
+    private sealed class ProviderRegistration<TProvider>;
 
     /// <summary>Present once the shared services are registered.</summary>
     private sealed class SharedServicesMarker;

@@ -164,6 +164,10 @@ A feature is sent when the site's level is at or above the feature's level.
 
 **The rules for features:**
 
+- **Nothing personal or identifying, in keys or values:** no content, names, URLs, domains, email
+  addresses, IP addresses or machine names. Report counts, on/off choices, and values from a fixed
+  set your package defines (such as `Rules` or `Dates`). The sender can check a value's shape, not
+  its meaning, so this rule is yours to keep.
 - **Feature values** are one of: `true`/`false`, a whole number from 0 to 1,000,000, a string of up to
   100 characters, or a list of up to 100 such strings. Nothing nested.
 - **Feature keys** are lower-case dotted names, up to 64 characters, matching
@@ -174,7 +178,8 @@ A feature is sent when the site's level is at or above the feature's level.
 - `GetFeaturesAsync` must be cheap: no content scans. Read data types, settings, and state the package
   already keeps.
 
-If a provider throws, that package is left out for the day and the others still send. An invalid
+Providers are singletons, so they must not take scoped services. If a provider throws, even in
+its constructor, that package is left out for the day and the others still send. An invalid
 feature is dropped with a Warning in the log naming the package and the key. If two providers use
 the same package id, the first registered wins. If the report would exceed 32 KB, the features of
 the package with the most data are dropped until it fits; its version is still reported.

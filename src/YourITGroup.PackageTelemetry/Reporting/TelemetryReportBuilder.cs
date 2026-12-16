@@ -34,15 +34,23 @@ internal sealed class TelemetryReportBuilder(
         var packages = new List<PackageReport>();
         foreach (var provider in DistinctProviders())
         {
-            if (settings.IsPackageDisabled(provider.PackageId))
+            // Anything a provider does may throw; it costs only its own package.
+            try
             {
-                continue;
-            }
+                if (settings.IsPackageDisabled(provider.PackageId))
+                {
+                    continue;
+                }
 
-            var package = await BuildPackageAsync(provider, level, cancellationToken);
-            if (package is not null)
+                packages.Add(await BuildPackageAsync(provider, level, cancellationToken));
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             {
-                packages.Add(package);
+                throw;
+            }
+            catch (Exception ex)
+            {
+                logger.LogWarning(ex, "Package telemetry skipped package {PackageId} today: its provider threw.", NameOf(provider));
             }
         }
 
@@ -72,6 +80,12 @@ internal sealed class TelemetryReportBuilder(
         var distinct = new List<IPackageTelemetryProvider>();
         foreach (var provider in providers)
         {
+            if (provider is UnavailableProvider unavailable)
+            {
+                logger.LogWarning(unavailable.Error, "Package telemetry skipped the provider {Provider}: it could not be created.", unavailable.ProviderType.FullName);
+                continue;
+            }
+
             string? id, version;
             try
             {
@@ -105,23 +119,10 @@ internal sealed class TelemetryReportBuilder(
         return distinct;
     }
 
-    private async Task<PackageReport?> BuildPackageAsync(IPackageTelemetryProvider provider, TelemetryLevel level, CancellationToken cancellationToken)
+    private async Task<PackageReport> BuildPackageAsync(IPackageTelemetryProvider provider, TelemetryLevel level, CancellationToken cancellationToken)
     {
         var packageId = provider.PackageId;
-        IReadOnlyList<TelemetryFeature>? features;
-        try
-        {
-            features = await provider.GetFeaturesAsync(cancellationToken);
-        }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-        {
-            throw;
-        }
-        catch (Exception ex)
-        {
-            logger.LogWarning(ex, "Package telemetry skipped package {PackageId} today: its provider threw.", packageId);
-            return null;
-        }
+        var features = await provider.GetFeaturesAsync(cancellationToken);
 
         var kept = new Dictionary<string, TelemetryValue>(StringComparer.Ordinal);
         if (features is null)
@@ -208,6 +209,18 @@ internal sealed class TelemetryReportBuilder(
         }
 
         return report;
+    }
+
+    private static string NameOf(IPackageTelemetryProvider provider)
+    {
+        try
+        {
+            return provider.PackageId;
+        }
+        catch (Exception)
+        {
+            return provider.GetType().FullName ?? provider.GetType().Name;
+        }
     }
 
     private string UmbracoVersionText()

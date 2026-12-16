@@ -11,9 +11,12 @@ namespace YourITGroup.PackageTelemetry.Sending;
 /// </summary>
 /// <remarks>
 /// It declares every member of Umbraco 17's and Umbraco 19's <see cref="IRecurringBackgroundJob"/>, so
-/// one source compiles against both. On 17.8 and later the members 17.0 lacks have defaults.
+/// one source compiles against both. The net10.0 build compiles against 17.0.0, which lacks
+/// <see cref="IgnoredDelay"/>, <see cref="IgnoredDelayChanged"/> and <see cref="RunJobAsync(CancellationToken)"/>;
+/// 17.5 and later add them with defaults. Those three are virtual (so the class is not sealed): only a
+/// virtual member takes the place of a default the interface gained after compile time.
 /// </remarks>
-internal sealed class PackageTelemetryJob : IRecurringBackgroundJob
+internal class PackageTelemetryJob : IRecurringBackgroundJob
 {
     /// <summary>A second attempt sooner than this after the last one does nothing, whatever the restarts.</summary>
     internal static readonly TimeSpan MinimumInterval = TimeSpan.FromHours(23);
@@ -50,7 +53,7 @@ internal sealed class PackageTelemetryJob : IRecurringBackgroundJob
         remove { }
     }
 
-    public event EventHandler? IgnoredDelayChanged
+    public virtual event EventHandler? IgnoredDelayChanged
     {
         add { }
         remove { }
@@ -61,7 +64,7 @@ internal sealed class PackageTelemetryJob : IRecurringBackgroundJob
     /// <summary>A random 5 to 60 minutes after startup, or <c>PackageTelemetry:FirstRunDelay</c> when set.</summary>
     public TimeSpan Delay { get; }
 
-    public TimeSpan IgnoredDelay => TimeSpan.FromHours(1);
+    public virtual TimeSpan IgnoredDelay => TimeSpan.FromHours(1);
 
     public ServerRole[] ServerRoles => [ServerRole.Single, ServerRole.SchedulingPublisher];
 
@@ -69,7 +72,7 @@ internal sealed class PackageTelemetryJob : IRecurringBackgroundJob
     public Task RunJobAsync() => RunJobAsync(CancellationToken.None);
 
     /// <summary>Umbraco 19's entry point.</summary>
-    public async Task RunJobAsync(CancellationToken cancellationToken)
+    public virtual async Task RunJobAsync(CancellationToken cancellationToken)
     {
         try
         {
