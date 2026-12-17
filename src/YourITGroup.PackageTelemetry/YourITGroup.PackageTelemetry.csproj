@@ -1,0 +1,49 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <PropertyGroup>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <AddRazorSupportForMvc>true</AddRazorSupportForMvc>
+    <StaticWebAssetBasePath>/</StaticWebAssetBasePath>
+    <PackageId>YourITGroup.PackageTelemetry</PackageId>
+    <Title>Package telemetry for Umbraco packages</Title>
+    <Description>Anonymous daily usage counts for YourITGroup's Umbraco packages. It follows the site's own Umbraco telemetry level, can be switched off in appsettings, and shows the exact report on a Settings dashboard.</Description>
+    <PackageTags>umbraco umbraco-marketplace telemetry</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
+    <PackageReference Include="Umbraco.Cms.Web.Common" Version="[17.0.0,19.0.0)" />
+    <PackageReference Include="Umbraco.Cms.Api.Management" Version="[17.0.0,19.0.0)" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net11.0'">
+    <PackageReference Include="Umbraco.Cms.Web.Common" Version="[19.0.0,20.0.0)" />
+    <PackageReference Include="Umbraco.Cms.Api.Management" Version="[19.0.0,20.0.0)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\YourITGroup.PackageTelemetry.Contract\YourITGroup.PackageTelemetry.Contract.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="YourITGroup.PackageTelemetry.Tests" />
+    <InternalsVisibleTo Include="DynamicProxyGenAssembly2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Remove="Client/**" />
+    <None Remove="Client/**" />
+    <Compile Remove="Client/**" />
+  </ItemGroup>
+
+  <!-- The dashboard is built by npm (Client/), not by dotnet. Refuse to pack a package without it. -->
+  <Target Name="EnsureDashboardBundle" BeforeTargets="Build;Pack" Condition="'$(_IsPacking)' == 'true'">
+    <Error Condition="!Exists('$(MSBuildProjectDirectory)/wwwroot/App_Plugins/PackageTelemetry/package-telemetry.js')"
+           Text="The dashboard bundle wwwroot/App_Plugins/PackageTelemetry/package-telemetry.js is missing. Run 'npm ci' and 'npm run build' in src/YourITGroup.PackageTelemetry/Client first." />
+  </Target>
+
+</Project>

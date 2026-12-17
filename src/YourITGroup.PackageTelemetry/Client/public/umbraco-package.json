@@ -1,0 +1,13 @@
+{
+    "id": "YourITGroup.PackageTelemetry",
+    "name": "Package telemetry",
+    "allowPackageTelemetry": false,
+    "extensions": [
+        {
+            "type": "bundle",
+            "alias": "YourITGroup.PackageTelemetry.Bundle",
+            "name": "Package telemetry bundle",
+            "js": "/App_Plugins/PackageTelemetry/package-telemetry.js"
+        }
+    ]
+}

@@ -1,0 +1,24 @@
+<Project>
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- Audit only what we reference. Umbraco's own dependencies at our range floor (17.0.0) carry
+         advisories; a site resolves them from the Umbraco version it actually runs. -->
+    <NuGetAuditMode>direct</NuGetAuditMode>
+
+    <VersionPrefix>1.0.0</VersionPrefix>
+    <VersionSuffix>preview.1</VersionSuffix>
+
+    <Authors>YourITGroup</Authors>
+    <Company>YourITGroup</Company>
+    <Copyright>Copyright (c) YourITGroup</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/YourITGroup/PackageTelemetry</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/YourITGroup/PackageTelemetry</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+  </PropertyGroup>
+</Project>
